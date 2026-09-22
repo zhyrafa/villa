@@ -46,7 +46,9 @@ def voxelize_skeleton(annotation, output_shape=(100, 100, 100), origins=(0, 0, 0
                 interpolated_points = interpolate_adaptive(node1_pos, node2_pos)
                 # Convert points to voxel space and filter bounds
                 for point in interpolated_points:
-                    voxel_coords = (point - origins).astype(int)
+                    # floor, not a plain int cast: truncation maps -0.5 to 0, so points just outside
+                    # the low face would pass the bounds test and be drawn onto it.
+                    voxel_coords = np.floor(point - origins).astype(int)
                     if np.all((0 <= voxel_coords) & (voxel_coords < np.asarray(output_shape))):
                         temp_fiber[tuple(voxel_coords)] = 1
             voxel_grid = np.maximum(voxel_grid, temp_fiber)
@@ -59,7 +61,9 @@ def voxelize_skeleton(annotation, output_shape=(100, 100, 100), origins=(0, 0, 0
             interpolated_points = interpolate_adaptive(node1_pos, node2_pos)
             # Convert points to voxel space and filter bounds
             for point in interpolated_points:
-                voxel_coords = (point - origins).astype(int)
+                # floor, not a plain int cast: truncation maps -0.5 to 0, so points just outside
+                # the low face would pass the bounds test and be drawn onto it.
+                voxel_coords = np.floor(point - origins).astype(int)
                 if np.all((0 <= voxel_coords) & (voxel_coords < np.asarray(output_shape))):
                     temp_fiber[tuple(voxel_coords)] = 1
         voxel_grid = np.maximum(voxel_grid, temp_fiber)

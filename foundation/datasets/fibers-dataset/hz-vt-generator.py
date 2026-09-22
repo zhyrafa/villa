@@ -102,7 +102,9 @@ def fill_volume_for_tree(tree, output_shape, origins=(0, 0, 0)):
         interpolated_points = interpolate_adaptive(node1_pos, node2_pos)
 
         for p in interpolated_points:
-            voxel_coords = (p - origins).astype(int)  # (x, y, z) => our array might be (z, y, x)
+            # floor, not a plain int cast: truncation maps -0.5 to 0, so points just outside
+            # the low face would pass the bounds test and be drawn onto it.
+            voxel_coords = np.floor(p - origins).astype(int)  # (x, y, z) => our array might be (z, y, x)
             if np.all((0 <= voxel_coords) & (voxel_coords < output_shape)):
                 temp_fiber[voxel_coords[2], voxel_coords[1], voxel_coords[0]] = 1
 
